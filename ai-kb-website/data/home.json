@@ -1,0 +1,85 @@
+{
+  "hero": {
+    "eyebrow": "✦ EXCLUSIVE LIMITED · 忧 愈 电 台 ✦",
+    "titleLines": ["再厉害点就保护你"],
+    "subtitleEn": "Get a little stronger — then I'll protect you.",
+    "description": "一个专属的 AI 大家庭：家里的每个成员都懂你、记得你——你的心理学思考、主播成长、管理实践与人生感悟，都会被好好接住。既疗愈自己，也陪伴他人。",
+    "primaryCta": { "label": "开始智能问答 →", "href": "/welcome" },
+    "secondaryCta": { "label": "试试回应台", "href": "/respond" },
+    "figureCaption": "YOUYU · 治愈忧虑"
+  },
+  "coreSection": { "en": "CORE TOOLS", "zh": "核心功能", "sub": "两个真 AI 工具，帮你把关系里的事想清楚" },
+  "coreFeatures": [
+    {
+      "en": "RESPOND DESK",
+      "title": "回应台",
+      "desc": "把对方说的话贴上来，给你一句可以直接发送的回复，附判断依据与下一步策略。不哄骗、不脑补。",
+      "href": "/respond",
+      "cta": "去生成回应 →"
+    },
+    {
+      "en": "PERSONA DISTILLER",
+      "title": "人物蒸馏器",
+      "desc": "倒进一段聊天记录，蒸馏出他是谁、他怎么想、以及怎么接他的话——一张可对话的认知模型。",
+      "href": "/distill",
+      "cta": "去蒸馏一个人 →"
+    }
+  ],
+  "goalsSection": { "en": "FOUR GOALS", "zh": "四重目标", "sub": "从疗愈自己，到照亮更多人" },
+  "goals": [
+    {
+      "icon": "heart",
+      "en": "HEALING",
+      "title": "个人疗愈与成长引擎",
+      "desc": "让焦虑驱动的碎片化思考结构化沉淀，每一次思考都成为知识库的养分。"
+    },
+    {
+      "icon": "moon",
+      "en": "COMPANION",
+      "title": "粉丝陪伴与公益服务",
+      "desc": "7×24 小时的智能陪伴，让一个人的经验和善意辐射更多需要帮助的人。"
+    },
+    {
+      "icon": "layers",
+      "en": "WISDOM",
+      "title": "企业级 SOP 与组织智慧",
+      "desc": "把个人经验蒸馏成可复用、可传承的组织资产，为东山再起储备底层能力。"
+    },
+    {
+      "icon": "crown",
+      "en": "BRAND",
+      "title": "知识付费与个人 IP",
+      "desc": "知识库 → AI Agent → 网站 → 付费产品 → 个人品牌，形成完整商业闭环。"
+    }
+  ],
+  "growthTeaser": {
+    "en": "GROWING UP",
+    "title": "知识库正在成长",
+    "desc": "每一次记录都是一次打怪升级（数据为占位，接入真实后端后自动更新）",
+    "ctaLabel": "进入成长中心 →",
+    "ctaHref": "/growth",
+    "stats": [
+      { "label": "知识条目", "value": "128" },
+      { "label": "连续记录", "value": "21 天" },
+      { "label": "当前等级", "value": "Lv.7" }
+    ],
+    "level": { "current": "Lv.7", "remainingHint": "距 Lv.8 还需 22 条", "progress": 75 }
+  },
+  "modulesSection": { "en": "SIX MODULES", "zh": "六大知识模块" },
+  "modules": [
+    { "icon": "brain", "label": "心理学与情绪管理" },
+    { "icon": "mic", "label": "主播成长体系" },
+    { "icon": "users", "label": "团队与管理" },
+    { "icon": "shield", "label": "识人识事与防骗" },
+    { "icon": "lightbulb", "label": "个人成长与认知升级" },
+    { "icon": "cloudRain", "label": "焦虑产物池" }
+  ],
+  "ticker": [
+    "忧愈电台",
+    "再厉害点，就保护你",
+    "YOUYU · 治愈忧虑",
+    "7×24 智能陪伴",
+    "EXCLUSIVE LIMITED",
+    "每一次记录都是一次打怪升级"
+  ]
+}

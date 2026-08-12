@@ -1,0 +1,20 @@
+{
+  "level": { "level": 7, "current": 106, "target": 128 },
+  "fuelBaseCount": 14,
+  "badges": [
+    { "label": "连续记录 7 天", "unlocked": true, "icon": "flame" },
+    { "label": "知识条目破百", "unlocked": true, "icon": "medal" },
+    { "label": "首次提炼产物池", "unlocked": true, "icon": "sparkles" },
+    { "label": "连续记录 30 天", "unlocked": false, "icon": "star" },
+    { "label": "单模块条目 50 条", "unlocked": false, "icon": "award" },
+    { "label": "知识库大师", "unlocked": false, "icon": "trophy" }
+  ],
+  "achievements": [
+    { "title": "第一次写下凌晨三点的想法", "date": "2026-07-28", "unlocked": true },
+    { "title": "完成第一篇 SOP 沉淀", "date": "2026-06-15", "unlocked": true },
+    { "title": "帮助第一位粉丝避坑", "date": "2026-07-05", "unlocked": true },
+    { "title": "连续记录 21 天", "date": "2026-08-09", "unlocked": true },
+    { "title": "焦虑产物池提炼率 50%", "date": "", "unlocked": false },
+    { "title": "知识库接入 AI 问答", "date": "", "unlocked": false }
+  ]
+}

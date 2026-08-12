@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "title": "忧愈 YOUYU · 治愈忧虑",
+    "description": "忧愈：个人专属 AI 知识库与情感陪伴空间——承载心理学、主播成长与人生思考，既疗愈自己，也陪伴他人。"
+  },
+  "nav": [
+    { "label": "首页", "href": "/" },
+    { "label": "智能问答", "href": "/chat" },
+    { "label": "回应台", "href": "/respond" },
+    { "label": "蒸馏器", "href": "/distill" },
+    { "label": "身边人", "href": "/personas" },
+    { "label": "关系", "href": "/bond" },
+    { "label": "知识库", "href": "/knowledge", "audience": "admin" },
+    { "label": "成长中心", "href": "/growth", "audience": "admin" }
+  ]
+}

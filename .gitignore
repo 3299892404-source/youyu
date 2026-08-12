@@ -1,0 +1,22 @@
+# 依赖
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# 构建缓存
+.next/
+dist/
+build/
+
+# 二进制工具（可自行下载）
+tools/ffmpeg.zip
+tools/yt-dlp.exe
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.local
