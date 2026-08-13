@@ -2,7 +2,7 @@
 import json
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Header, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Header, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -12,6 +12,7 @@ from .emotion import engine as emotion
 from .llm import create_provider
 from .memory import engine as memory
 from .rag import retriever as rag
+from .rag import zsk_retriever
 from .storage import db
 
 provider = create_provider(settings.llm_provider)
@@ -25,7 +26,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="忧愈 YOUYU", lifespan=lifespan)
 
-# 开发期放开本地前端跨域（3000=展示站 3002=App 7100=预览）
+# 开发期放开本地前端跨域（3000=展示站 3002=App 7100=预览）+ 线上正式域名
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -35,6 +36,9 @@ app.add_middleware(
         "http://127.0.0.1:3000",
         "http://127.0.0.1:3002",
         "http://127.0.0.1:7100",
+        "https://www.youyuerd.cn",
+        "https://youyuerd.cn",
+        "https://admin.youyuerd.cn",
     ],
     allow_methods=["*"],
     allow_headers=["*"],
@@ -44,6 +48,36 @@ app.add_middleware(
 @app.get("/api/health")
 def health():
     return {"status": "ok", "llm_provider": provider.name}
+
+
+# ==================== 安全防护（对齐安全基线文档）====================
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """给所有响应补上安全头：防 MIME 嗅探 / 点击劫持 / 引用泄露。"""
+    resp = await call_next(request)
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    return resp
+
+
+def _require_admin(request: Request, x_admin_token: str | None = Header(None)) -> dict | None:
+    """管理台鉴权：设了 ADMIN_TOKEN 就校验请求头；没设则只放行本机访问。
+    通过返回 None，拒绝返回错误 dict。"""
+    if settings.admin_token:
+        if x_admin_token and hmac_compare(x_admin_token, settings.admin_token):
+            return None
+        return {"error": "无管理权限"}
+    host = request.client.host if request.client else ""
+    if host in ("127.0.0.1", "::1", "localhost"):
+        return None
+    return {"error": "管理接口仅允许本机访问，或配置 ADMIN_TOKEN 后携带 X-Admin-Token 请求头"}
+
+
+def hmac_compare(a: str, b: str) -> bool:
+    import hmac as _hmac
+    return _hmac.compare_digest(a.encode(), b.encode())
 
 
 # ==================== 注册登录（多用户系统）====================
@@ -60,6 +94,7 @@ class AuthBody(BaseModel):
     username: str
     password: str
     role: str = "player"
+    invite_code: str = ""
 
 
 def _auth_payload(user: dict) -> dict:
@@ -68,7 +103,7 @@ def _auth_payload(user: dict) -> dict:
 
 @app.post("/api/auth/register")
 def register(body: AuthBody):
-    """注册：用户名 + 密码 + 身份（player/streamer/manager）。"""
+    """注册：用户名 + 密码 + 身份 + 邀请码（内测邀请制，无码不注册）。"""
     username = body.username.strip()
     if not (2 <= len(username) <= 20):
         return {"error": "用户名需要 2-20 个字符"}
@@ -76,11 +111,13 @@ def register(body: AuthBody):
         return {"error": "密码至少 4 位"}
     if body.role not in db.USER_ROLES:
         return {"error": "未知身份"}
+    if not body.invite_code.strip():
+        return {"error": "需要邀请码才能加入哦"}
     pass_hash, salt = auth.hash_password(body.password)
-    user = db.create_user(username, pass_hash, salt, body.role)
-    if user is None:
-        return {"error": "这个用户名已经被用啦，换一个试试"}
-    return _auth_payload(user)
+    result = db.register_with_invite(username, pass_hash, salt, body.role, body.invite_code)
+    if isinstance(result, str):
+        return {"error": result}
+    return _auth_payload(result)
 
 
 @app.post("/api/auth/login")
@@ -105,14 +142,47 @@ def auth_me(authorization: str | None = Header(None)):
 
 
 @app.get("/api/users")
-def users_list():
+def users_list(request: Request, x_admin_token: str | None = Header(None)):
     """用户列表（操作端管理台用：含会话数与活跃时间）。"""
+    deny = _require_admin(request, x_admin_token)
+    if deny:
+        return deny
     return db.list_users()
 
 
+# ==================== 邀请码管理（操作端，走管理锁）====================
+
+
+class InviteCreateBody(BaseModel):
+    count: int = 1
+    note: str = ""
+
+
+@app.post("/api/admin/invites")
+def admin_create_invites(body: InviteCreateBody, request: Request, x_admin_token: str | None = Header(None)):
+    """生成邀请码：可批量（1-100 个），可备注用途（如"给XX公会"）。"""
+    deny = _require_admin(request, x_admin_token)
+    if deny:
+        return deny
+    codes = db.create_invites(body.count, body.note.strip()[:50])
+    return {"codes": codes, "count": len(codes)}
+
+
+@app.get("/api/admin/invites")
+def admin_list_invites(request: Request, x_admin_token: str | None = Header(None)):
+    """邀请码列表：谁生成的、给谁用、用没用、谁用的。"""
+    deny = _require_admin(request, x_admin_token)
+    if deny:
+        return deny
+    return db.list_invites()
+
+
 @app.get("/api/admin/users/{uid}")
-def admin_user_detail(uid: str):
+def admin_user_detail(uid: str, request: Request, x_admin_token: str | None = Header(None)):
     """操作端管理台：单个用户完整资料——等级经验、身边人档案、已结关系。"""
+    deny = _require_admin(request, x_admin_token)
+    if deny:
+        return deny
     user = db.get_user(uid)
     if not user:
         return {"error": "用户不存在"}
@@ -131,17 +201,25 @@ def admin_user_detail(uid: str):
 
 
 @app.get("/api/admin/users/{uid}/personas/{pid}")
-def admin_persona_detail(uid: str, pid: str):
+def admin_persona_detail(uid: str, pid: str, request: Request, x_admin_token: str | None = Header(None)):
     """操作端管理台：查看某用户某条人物档案的完整画像。"""
+    deny = _require_admin(request, x_admin_token)
+    if deny:
+        return deny
     p = db.get_persona(pid, uid)
     return p or {"error": "档案不存在"}
 
 
 @app.get("/api/sessions")
-def sessions(authorization: str | None = Header(None)):
-    """登录用户只看自己的会话；未登录（操作端）看全部。"""
+def sessions(request: Request, authorization: str | None = Header(None), x_admin_token: str | None = Header(None)):
+    """登录用户只看自己的会话；管理台（管理员）可看全部。陌生访客一律拒绝。"""
     user = _current_user(authorization)
-    return db.list_sessions(user_id=user["id"] if user else None)
+    if user:
+        return db.list_sessions(user_id=user["id"])
+    deny = _require_admin(request, x_admin_token)
+    if deny:
+        return deny
+    return db.list_sessions()
 
 
 @app.post("/api/sessions")
@@ -335,8 +413,10 @@ async def chat_ws(websocket: WebSocket, session_id: str):
             if crisis:
                 history.insert(0, {"role": "system", "content": safety.SAFETY_TONE})
 
-            # C2 RAG：从知识库召回相关条目（按会话身份过滤：玩家/主播/管理各看各的）
-            context = await rag.retrieve(content, top_k=3, role=sess_role)
+            # C2 RAG：优先真实知识库（D:\zsk\rag 向量库），故障时回退旧 SQLite 库
+            context = await zsk_retriever.retrieve(content, top_k=3, role=sess_role)
+            if context is None:
+                context = await rag.retrieve(content, top_k=3, role=sess_role)
 
             full = ""
             try:

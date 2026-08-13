@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 /** PWA 应用清单：名称/图标/主题色存于 data/site.json 与 data/pwa.json */
 export default function manifest(): MetadataRoute.Manifest {
   return {
